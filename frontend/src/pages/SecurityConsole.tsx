@@ -78,6 +78,11 @@ export default function SecurityConsole() {
   const [error, setError] =
     useState("");
 
+  const [
+    interfaceError,
+    setInterfaceError,
+  ] = useState("");
+
   const [refreshAt, setRefreshAt] =
     useState("");
 
@@ -202,11 +207,13 @@ export default function SecurityConsole() {
         );
       } catch (e) {
         if (active) {
-          setError(
-            e instanceof Error
-              ? e.message
-              : "Cannot list interfaces",
-          );
+          if (e instanceof Error) {
+            setInterfaceError(e.message);
+          } else {
+            setInterfaceError(
+              "Cannot list interfaces",
+            );
+          }
         }
       }
     }
@@ -653,7 +660,13 @@ export default function SecurityConsole() {
   // ---------------------------------------------------------
   // Component
   // ---------------------------------------------------------
+  let captureHint = "Ready to monitor";
 
+  if (stats?.running) {
+    captureHint = "Packets are being captured";
+  } else if (interfaceError) {
+    captureHint = "Interfaces unavailable";
+  }
   return (
     <div className="sentinel-console">
       <aside className="sentinel-sidebar">
@@ -838,6 +851,15 @@ export default function SecurityConsole() {
               {error}
             </div>
           )}
+          {interfaceError && (
+            <div
+              className="sentinel-error"
+              role="alert"
+            >
+              Capture interface error:{" "}
+              {interfaceError}
+            </div>
+          )}
 
           {stats?.last_error && (
             <div
@@ -908,9 +930,7 @@ export default function SecurityConsole() {
 
             <div className="sentinel-capture-actions">
               <span className="sentinel-capture-hint">
-                {stats?.running
-                  ? "Packets are being captured"
-                  : "Ready to monitor"}
+                {captureHint}
               </span>
 
               <button
