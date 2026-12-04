@@ -27,7 +27,7 @@ import { appRouteRegistry } from "./navigation";
 
 import Account from "./pages/Account";
 import Dashboard from "./pages/Dashboard";
-import Alerts from "./pages/Alerts";
+import LiveAlerts from "./pages/LiveAlerts";
 import SecurityConsole from "./pages/SecurityConsole";
 
 import "./App.css";
@@ -42,7 +42,7 @@ const pageByRouteId: Readonly<
   login: <LoginPage />,
   register: <RegisterPage />,
   dashboard: <Dashboard />,
-  alerts: <Alerts />,
+  alerts: <LiveAlerts />,
   console: <SecurityConsole />,
   account: <Account />,
 };

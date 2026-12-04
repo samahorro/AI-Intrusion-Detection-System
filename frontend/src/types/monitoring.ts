@@ -34,6 +34,13 @@ export interface Alert {
   attackType: string;
   timestamp: string;
   confidence: number;
+
+  // Optional fields used by live signature alerts.
+  destinationIp?: string;
+  portsScanned?: number;
+  threatScore?: number;
+  reason?: string;
+  detectionMethod?: string;
 }
 
 export interface Device {
