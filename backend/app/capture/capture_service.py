@@ -356,6 +356,32 @@ class CaptureService:
             }
 
     # ==================================================
+    # CLEAR CAPTURE SESSION DATA
+    # ==================================================
+
+    def reset_session(self):
+        """Clear the stored statistics, flows, and alerts.
+
+        This only clears data kept in memory for the last
+        capture session. It is not allowed while a capture
+        is running.
+        """
+        with self._lock:
+            if self.is_running():
+                raise RuntimeError(
+                    "Stop packet capture before clearing "
+                    "session data."
+                )
+
+            self._reset_stats()
+            self.flow_bridge.reset()
+
+            return {
+                "status": "reset",
+                "message": "Capture session data cleared.",
+            }
+
+    # ==================================================
     # STOP PACKET CAPTURE
     # ==================================================
 

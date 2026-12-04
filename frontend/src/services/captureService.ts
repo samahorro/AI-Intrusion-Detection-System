@@ -271,6 +271,17 @@ export const captureService = {
     });
   },
 
+  /**
+   * Clear the stored statistics, flows, and alerts from the
+   * last capture session. The backend refuses this while a
+   * capture is running.
+   */
+  async resetSession() {
+    return apiRequest("/capture/reset", {
+      method: "POST",
+    });
+  },
+
   // ==========================================================
   // AEGIS Experimental AI Detection
   // ==========================================================
