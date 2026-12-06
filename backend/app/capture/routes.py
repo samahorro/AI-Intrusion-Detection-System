@@ -156,6 +156,27 @@ def stop_capture():
 
 
 # ==================================================
+# CLEAR CAPTURE SESSION DATA
+# ==================================================
+
+@router.post("/reset")
+def reset_capture_session():
+    """Clear in-memory statistics, flows, and alerts.
+
+    Authentication is enforced by the capture router.
+    Returns 409 while a capture is still running.
+    """
+    try:
+        return capture_service.reset_session()
+
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        ) from exc
+
+
+# ==================================================
 # LOAD EXPERIMENTAL RANDOM FOREST MODEL
 # ==================================================
 

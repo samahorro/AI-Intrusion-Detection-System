@@ -83,6 +83,11 @@ export default function SecurityConsole() {
     setInterfaceError,
   ] = useState("");
 
+  const [
+    resetError,
+    setResetError,
+  ] = useState("");
+
   const [refreshAt, setRefreshAt] =
     useState("");
 
@@ -563,6 +568,44 @@ export default function SecurityConsole() {
   }
 
   // ---------------------------------------------------------
+  // Clear session data
+  // ---------------------------------------------------------
+
+  async function clearSession() {
+    if (busy) {
+      return;
+    }
+
+    setBusy(true);
+    setResetError("");
+
+    try {
+      await captureService.resetSession();
+      setAiResults(null);
+    } catch (e) {
+      if (e instanceof Error) {
+        setResetError(e.message);
+      } else {
+        setResetError(
+          "Unable to clear session data",
+        );
+      }
+    }
+
+    try {
+      setStats(
+        await captureService.getStats(),
+      );
+    } catch {
+      setError(
+        "Unable to verify capture status",
+      );
+    }
+
+    setBusy(false);
+  }
+
+  // ---------------------------------------------------------
   // Derived network statistics
   // ---------------------------------------------------------
 
@@ -861,6 +904,16 @@ export default function SecurityConsole() {
             </div>
           )}
 
+          {resetError && (
+            <div
+              className="sentinel-error"
+              role="alert"
+            >
+              Clear session error:{" "}
+              {resetError}
+            </div>
+          )}
+
           {stats?.last_error && (
             <div
               className="sentinel-error"
@@ -932,6 +985,20 @@ export default function SecurityConsole() {
               <span className="sentinel-capture-hint">
                 {captureHint}
               </span>
+
+              <button
+                onClick={() =>
+                  void clearSession()
+                }
+                disabled={
+                  busy ||
+                  stats?.running === true
+                }
+                className="sentinel-clear-button"
+                title="Clear the packet statistics and alerts from the last capture"
+              >
+                Clear session data
+              </button>
 
               <button
                 onClick={() =>
