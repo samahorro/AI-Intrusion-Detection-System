@@ -22,6 +22,14 @@ from .validation import (
     verify_password,
 )
 
+# Hash of a random, never-used password. When a login names an unknown
+# username, the password is still verified against this hash so the
+# response takes about as long as it does for an existing user. This
+# stops attackers from finding valid usernames through response timing.
+_DUMMY_PASSWORD_HASH = hash_password(
+    "dummy-password-for-timing-equalization"
+)
+
 router = APIRouter(
     prefix="/auth",
     tags=["authentication"],
@@ -134,6 +142,13 @@ def login(
     # Do not reveal whether an unknown
     # username exists in the database.
     if user is None:
+        # Spend the same Argon2 work as a real
+        # password check to equalize timing.
+        verify_password(
+            data.password,
+            _DUMMY_PASSWORD_HASH,
+        )
+
         record_login_attempt(
             db,
             username=username,
