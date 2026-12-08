@@ -388,6 +388,18 @@ export default function SecurityConsole() {
     }, 0);
   }
 
+  function openAiDetections() {
+    setTab("ai");
+
+    window.setTimeout(() => {
+      activitySectionRef.current
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    }, 0);
+  }
+
   async function handleConfirmBlock() {
     if (
       !selectedBlockIp ||
@@ -780,9 +792,7 @@ export default function SecurityConsole() {
 
         <button
           className="sentinel-nav-link"
-          onClick={() =>
-            setTab("ai")
-          }
+          onClick={openAiDetections}
           aria-current={
             tab === "ai"
               ? "page"
@@ -1298,9 +1308,7 @@ export default function SecurityConsole() {
 
                 <button
                   className="sentinel-nav-link"
-                  onClick={() =>
-                    setTab("ai")
-                  }
+                  onClick={openAiDetections}
                 >
                   View AI predictions →
                 </button>
