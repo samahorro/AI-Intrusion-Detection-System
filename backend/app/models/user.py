@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import Column, DateTime, Integer, String
+from sqlalchemy import Column, DateTime, Index, Integer, String, func
 
 from ..database import Base
 
@@ -44,3 +44,12 @@ class User(Base):
                 else None
             ),
         }
+
+
+# Usernames are unique regardless of letter case, so
+# "Admin" and "admin" cannot be separate accounts.
+Index(
+    "uq_users_username_lower",
+    func.lower(User.username),
+    unique=True,
+)

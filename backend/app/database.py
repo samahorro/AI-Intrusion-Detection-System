@@ -88,10 +88,13 @@ def seed_default_user():
     db = SessionLocal()
 
     try:
+        from sqlalchemy import func
+
         existing_user = (
             db.query(User)
             .filter(
-                User.username == username
+                func.lower(User.username)
+                == username.lower()
             )
             .first()
         )

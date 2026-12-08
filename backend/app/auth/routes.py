@@ -6,6 +6,7 @@ from fastapi import (
     status,
 )
 from pydantic import BaseModel
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -80,10 +81,13 @@ def register(
             detail=password_error,
         )
 
+    # Compare case-insensitively so look-alike
+    # usernames ("Admin" vs "admin") are rejected.
     existing_user = (
         db.query(User)
         .filter(
-            User.username == username
+            func.lower(User.username)
+            == username.lower()
         )
         .first()
     )
@@ -134,7 +138,8 @@ def login(
     user = (
         db.query(User)
         .filter(
-            User.username == username
+            func.lower(User.username)
+            == username.lower()
         )
         .first()
     )
@@ -160,6 +165,10 @@ def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid username or password.",
         )
+
+    # Use the stored spelling so lockout and
+    # audit records are shared across letter cases.
+    username = user.username
 
     # Check whether too many recent
     # password failures locked the account.

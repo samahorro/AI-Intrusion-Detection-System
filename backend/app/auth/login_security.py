@@ -48,7 +48,8 @@ def _failure_window_start(
             func.max(LoginAttempt.created_at)
         )
         .filter(
-            LoginAttempt.username == username,
+            func.lower(LoginAttempt.username)
+            == username.lower(),
             LoginAttempt.success.is_(True),
         )
         .scalar()
@@ -85,7 +86,8 @@ def failed_login_count(
     return (
         db.query(LoginAttempt)
         .filter(
-            LoginAttempt.username == username,
+            func.lower(LoginAttempt.username)
+            == username.lower(),
             LoginAttempt.success.is_(False),
             LoginAttempt.reason
             == "invalid_password",
