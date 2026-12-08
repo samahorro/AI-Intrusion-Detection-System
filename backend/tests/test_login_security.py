@@ -285,3 +285,73 @@ def test_successful_login_resets_failure_sequence(
         final_success.status_code
         == 200
     )
+
+def test_login_is_case_insensitive_and_returns_stored_username(
+    client,
+):
+    """Users can sign in with any letter case of their username."""
+
+    register_user(
+        client,
+        "CaseUser",
+    )
+
+    response = client.post(
+        "/auth/login",
+        json={
+            "username": "caseuser",
+            "password": VALID_PASSWORD,
+        },
+    )
+
+    assert response.status_code == 200
+    assert (
+        response.json()["user"]["username"]
+        == "CaseUser"
+    )
+
+    me_response = client.get("/auth/me")
+
+    assert me_response.status_code == 200
+    assert (
+        me_response.json()["user"]["username"]
+        == "CaseUser"
+    )
+
+
+def test_lockout_is_shared_across_username_case(
+    client,
+):
+    """Changing letter case cannot bypass account lockout."""
+
+    register_user(
+        client,
+        "LockCase",
+    )
+
+    for variant in (
+        "lockcase",
+        "LOCKCASE",
+        "LockCase",
+        "lOcKcAsE",
+        "Lockcase",
+    ):
+        response = client.post(
+            "/auth/login",
+            json={
+                "username": variant,
+                "password": WRONG_PASSWORD,
+            },
+        )
+
+    assert response.status_code == 423
+
+    locked_response = client.post(
+        "/auth/login",
+        json={
+            "username": "LockCase",
+            "password": VALID_PASSWORD,
+        },
+    )
+
+    assert locked_response.status_code == 423

@@ -1,6 +1,9 @@
 
 """Additional security regression tests for user registration."""
 
+import pytest
+from sqlalchemy.exc import IntegrityError
+
 from backend.app.models.user import User
 
 VALID_PASSWORD = "ValidPassword123!"
@@ -87,3 +90,70 @@ def test_invalid_registration_does_not_create_database_user(
     )
 
     assert saved_user is None
+
+
+def test_registration_rejects_case_variant_duplicate_username(
+    client,
+):
+    """Usernames differing only in letter case are duplicates."""
+
+    first_response = client.post(
+        "/auth/register",
+        json={
+            "username": "Admin",
+            "password": VALID_PASSWORD,
+        },
+    )
+
+    assert first_response.status_code == 201
+
+    for variant in ("admin", "ADMIN", "aDmIn"):
+        duplicate_response = client.post(
+            "/auth/register",
+            json={
+                "username": variant,
+                "password": VALID_PASSWORD,
+            },
+        )
+
+        assert duplicate_response.status_code == 409
+        assert (
+            duplicate_response.json()["detail"]
+            == "Username already exists."
+        )
+
+
+def test_registration_preserves_username_case(client):
+    """The stored username keeps the capitalization entered."""
+
+    response = client.post(
+        "/auth/register",
+        json={
+            "username": "MixedCase_User",
+            "password": VALID_PASSWORD,
+        },
+    )
+
+    assert response.status_code == 201
+    assert (
+        response.json()["user"]["username"]
+        == "MixedCase_User"
+    )
+
+
+def test_database_rejects_case_variant_username(db_session):
+    """The unique index blocks case variants even outside the API."""
+
+    db_session.add(
+        User(username="DbUser", password_hash="x")
+    )
+    db_session.commit()
+
+    db_session.add(
+        User(username="dbuser", password_hash="x")
+    )
+
+    with pytest.raises(IntegrityError):
+        db_session.commit()
+
+    db_session.rollback()
