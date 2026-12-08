@@ -51,6 +51,9 @@ export default function Dashboard() {
   return (
     <main className="page">
       <h1>AI-IDS Dashboard</h1>
+      <p role="note">
+        This is traffic telemetry, not confirmed attacks.
+      </p>
       <section className="system-status">
         <h2>Monitoring Status</h2>
         <p>

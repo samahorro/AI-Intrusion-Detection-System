@@ -78,6 +78,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("SecurityConsole monitoring context", () => {
+  it("labels network activity as telemetry rather than confirmed attacks", () => {
+    mocks.getInterfaces.mockResolvedValue({
+      interfaces: [],
+    });
+
+    renderConsole();
+
+    expect(
+      screen.getByRole("note"),
+    ).toHaveTextContent(
+      "This is traffic telemetry, not confirmed attacks.",
+    );
+  });
+});
+
 describe("SecurityConsole capture interface errors", () => {
   it("keeps showing the interface error after statistics load", async () => {
     mocks.getInterfaces.mockRejectedValue(
