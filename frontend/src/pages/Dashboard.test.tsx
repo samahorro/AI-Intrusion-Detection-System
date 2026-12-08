@@ -44,6 +44,16 @@ describe("Dashboard", () => {
     ).toBeInTheDocument();
   });
 
+  it("labels network activity as telemetry rather than confirmed attacks", () => {
+    render(<Dashboard />);
+
+    expect(
+      screen.getByRole("note"),
+    ).toHaveTextContent(
+      "This is traffic telemetry, not confirmed attacks.",
+    );
+  });
+
   it("renders live network monitoring information", () => {
     render(<Dashboard />);
 

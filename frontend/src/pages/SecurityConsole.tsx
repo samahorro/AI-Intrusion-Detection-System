@@ -876,6 +876,9 @@ export default function SecurityConsole() {
                 experimental AI
                 intrusion detection
               </p>
+              <p role="note">
+                This is traffic telemetry, not confirmed attacks.
+              </p>
             </div>
 
             <div
